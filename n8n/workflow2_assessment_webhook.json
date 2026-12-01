@@ -1,0 +1,401 @@
+{
+  "name": "SKILLBRIDGE - Assessment Result Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillbridge-assessment",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4a436c12-1ca0-4cde-aed1-396d201f9878",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "fe456304-7591-4b74-b566-466ca7e2de15",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Webhook Secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "480b4a8a-8aff-4cf0-8af8-84cd270bc8c0",
+              "leftValue": "={{ $json.body.event_type }}",
+              "rightValue": "assessment.completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c9b4c6b3-1ef4-40c5-804c-b5d4ec3cce81",
+              "leftValue": "={{ $json.body.event_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e9cc061c-621f-4519-9b8c-0442457cc043",
+              "leftValue": "={{ $json.body.verified_telegram_chat_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f7bea53-cab5-4a74-9341-56cedd820d6b",
+      "name": "Validate Event",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/notification_events",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_id: $json.body.event_id, student_id: $json.body.student_id, status: \"processing\" }) }}",
+        "options": {}
+      },
+      "id": "ca9bc30b-a4d3-4d08-a0f6-95406baba1dc",
+      "name": "Claim Event (Duplicate Check)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        200
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $('Webhook').first().json.body;\nconst esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst list = v => {\n  const arr = Array.isArray(v) ? v : (v ? [v] : []);\n  return arr.length ? arr.map(x => '• ' + esc(x)).join('\\n') : '• Not available';\n};\nconst num = v => Number.isFinite(Number(v)) ? Math.round(Number(v)) : 'N/A';\nconst line = '━━━━━━━━━━━━━━━━━━';\nconst text = [\n '🎓 <b>SKILLBRIDGE AI — YOUR ASSESSMENT REPORT</b>', '',\n `Hello ${esc(b.student_name)}!`, '',\n 'Your skill assessment has been completed successfully.', '',\n '<b>Student Details:</b>',\n `Name: ${esc(b.student_name)}`,\n `Register Number: ${esc(b.register_number)}`, '', line, '',\n '🏆 <b>OVERALL SKILL SCORE</b>', `${num(b.overall_score)}/100`, '',\n '💻 <b>TECHNICAL SKILLS</b>', `${num(b.technical_score)}/100`, '',\n '🤝 <b>NON-TECHNICAL SKILLS</b>', `${num(b.non_technical_score)}/100`, '', line, '',\n '💪 <b>YOUR STRENGTHS</b>', list(b.strengths), '',\n '📈 <b>SKILLS TO IMPROVE</b>', list(b.skill_gaps), '',\n '📚 <b>RECOMMENDED COURSES</b>', list(b.recommended_courses), '',\n '🚀 <b>LEARNING ROADMAP</b>', list(b.learning_roadmap), '', line, '',\n '📄 <b>VIEW YOUR COMPLETE REPORT</b>', esc(b.report_url), '',\n 'SKILLBRIDGE AI', 'Smart Campus & Social Innovation'\n].join('\\n');\nreturn [{ json: { event_id: b.event_id, chat_id: String(b.verified_telegram_chat_id), text } }];"
+      },
+      "id": "37a54169-4a09-4fd8-ac3f-6eabd4d3b54d",
+      "name": "Format Student Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "120bd640-f9f0-46fa-aae2-53679985f5f7",
+      "name": "Telegram Send Report",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "9312af29-660e-4927-a74c-6e800ce331c9",
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/notification_events?event_id=eq.{{ $('Format Student Report').item.json.event_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: \"sent\", telegram_message_id: $json.result?.message_id ?? null, sent_at: new Date().toISOString() }) }}",
+        "options": {}
+      },
+      "id": "a3f441af-3b6b-4fd7-ba77-3d2b8899a739",
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $env.SUPABASE_URL }}/rest/v1/notification_events?event_id=eq.{{ $('Format Student Report').item.json.event_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_KEY }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: \"retry_pending\", error_message: String($json.error?.message ?? \"telegram send failed\").slice(0, 500) }) }}",
+        "options": {}
+      },
+      "id": "40c0e4dc-f339-488e-8984-e82acc6660d7",
+      "name": "Mark Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, status: \"sent\" }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "354ae413-b331-4106-9803-29499606751a",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, status: \"retry_pending\" }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "860edc19-6874-4ab1-a4c1-6021dda84bb8",
+      "name": "Respond Failed (Retry)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, status: \"duplicate_ignored\" }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "dca067c4-3d70-4fa9-8a2e-d441c3518f19",
+      "name": "Respond Duplicate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: \"invalid event\" }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "28786bd0-0da5-446a-8d86-8c7bcd02b3b6",
+      "name": "Respond Invalid Event",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Event": {
+      "main": [
+        [
+          {
+            "node": "Claim Event (Duplicate Check)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Invalid Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Event (Duplicate Check)": {
+      "main": [
+        [
+          {
+            "node": "Format Student Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Student Report": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Send Report": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sent": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed": {
+      "main": [
+        [
+          {
+            "node": "Respond Failed (Retry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "name": "SKILLBRIDGE - Telegram Commands",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "eb04e40f-ce69-4990-b0d9-d3ace9191c9a",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "2593df63-314d-4fdd-81b0-2034fd44d5bf"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "16cf15e9-ae59-40b1-ab15-6180e882562e",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "26b524f9-92ae-41b1-86ca-6a78e7e2a9d6",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/register",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "register"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "9d82c2ca-7535-48c3-bc56-0943c926e78c",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/login",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "login"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "97f8443b-0043-465f-b55f-af2199a15491",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "help"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "unknown"
+        }
+      },
+      "id": "76abc45a-26a2-4d41-935f-4676e66d44a8",
+      "name": "Route Command",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Welcome to SKILLBRIDGE AI!\n\nSmart Campus & Social Innovation\nStudent Skill Mapping Platform.\n\nStart your student journey:\n\n1. Register your account.\n2. Login to your student dashboard.\n3. Complete your skill assessment.\n4. Receive your skill report through Telegram.\n\nRegistration Website:\nhttps://YOUR-SITE.lovable.app/register\n\nStudent Login:\nhttps://YOUR-SITE.lovable.app/login",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "bf065f10-520c-4b99-bfd3-974859ef70f7",
+      "name": "Send Welcome",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "e6e283fe-fdb5-46a6-bf4d-453c7a52e6ba"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Register your SKILLBRIDGE AI student account here:\nhttps://YOUR-SITE.lovable.app/register\n\nFor your safety, never send your password in Telegram.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "18313658-e5a7-43b9-807e-17e4e025e496",
+      "name": "Send Register Link",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        150
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "b3ceada3-f366-475a-92f1-8b3f015976c4"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Login to your SKILLBRIDGE AI student dashboard here:\nhttps://YOUR-SITE.lovable.app/login",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "91a676d9-42c8-4d24-8cc1-721e4dd5a081",
+      "name": "Send Login Link",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "39d9e3ab-fd34-4c0c-ace3-cd7d3452dc7e"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "SKILLBRIDGE AI commands:\n\n/start - Welcome and getting started\n/register - Registration link\n/login - Login link\n/help - Show this message",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8911985f-a27a-439d-bb61-7663297f32a7",
+      "name": "Send Help",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        450
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "e618c5ae-c80f-4c18-9142-75523eee6221"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Sorry, I didn't understand that. Send /help to see available commands.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8a6ec38b-a945-4a5d-a5f0-6842be08f7e1",
+      "name": "Send Unknown",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        600
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "SkillBridge Telegram Bot"
+        }
+      },
+      "webhookId": "bce86e8c-4ec4-4693-a0fd-82125011b5a6"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Route Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Command": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Register Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Login Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Help",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Unknown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

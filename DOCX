@@ -1,0 +1,106 @@
+# SKILLBRIDGE AI – Student Portal Workflow
+
+Build a fully functional student-only portal for SKILLBRIDGE AI using React, TypeScript, Tailwind CSS, and Supabase.
+
+## Student Workflow
+
+1. Student Registration
+- Student creates an account using name, register number, email, department, college, year of study and password.
+- Validate all required fields.
+- Save student information in Supabase.
+- Verify student email.
+
+2. Student Login
+- Student logs in using email and password.
+- Authenticate using Supabase Auth.
+- Redirect to the student dashboard after successful login.
+- Allow password reset.
+
+3. Student Dashboard
+- Display student profile.
+- Show assessment status.
+- Display completed assessments and scores.
+- Provide a button to start assessment.
+- Show learning progress.
+
+4. Student Assessment
+- Display assessment questions one by one or section by section.
+- Include technical and non-technical skill questions.
+- Allow students to select or enter answers.
+- Save answers during the assessment.
+- Display assessment progress.
+- Allow submission after completion.
+
+5. Assessment Evaluation
+- Evaluate submitted answers using predefined scoring rules.
+- Calculate technical score.
+- Calculate non-technical score.
+- Calculate overall score.
+- Identify strengths and skill gaps.
+- Save assessment results in Supabase.
+
+6. Student Results
+- Display overall score.
+- Display technical score.
+- Display non-technical score.
+- Show strengths and weak skills.
+- Display charts for skill performance.
+- Show recommended courses and learning resources.
+- Generate a student assessment report.
+
+7. Learning Roadmap
+- Create a learning roadmap based on assessment results.
+- Display recommended skills to learn.
+- Show courses, resources and learning steps.
+- Track learning progress.
+
+8. Assessment History
+- Display previous assessment attempts.
+- Allow students to view previous results.
+- Display assessment dates and scores.
+
+9. Telegram Notification
+- Allow students to link their Telegram account securely.
+- After assessment completion, trigger an n8n webhook.
+- Send the assessment summary to the verified Telegram account.
+- Include a secure link to the full student report.
+
+10. Student Profile
+- Allow students to view and update permitted profile details.
+- Allow password changes.
+- Manage Telegram connection.
+
+## Pages
+
+- Register
+- Login
+- Forgot Password
+- Student Dashboard
+- Assessment
+- Assessment Results
+- Assessment History
+- Learning Roadmap
+- Student Profile
+
+## Backend
+
+Use Supabase for authentication, database and storage.
+
+Create the necessary tables for students, assessments, questions, answers, results, recommendations, learning progress and Telegram connections.
+
+Apply Row Level Security so each student can access only their own data.
+
+## Automation
+
+Connect assessment completion to n8n through a secure webhook. The webhook should send the actual student assessment results to Telegram only after the assessment has been successfully completed and saved.
+
+## Requirements
+
+- Build a working application, not a static UI.
+- Connect every page to the backend.
+- Implement authentication and protected routes.
+- Save and retrieve actual data.
+- Make the UI responsive for desktop and mobile.
+- Do not create an admin dashboard or admin features.
+- Do not use dummy scores for submitted assessments.
+- Use a clean, modern student dashboard design.
