@@ -1,7 +1,16 @@
-node_modules
-dist
-.env
-.env.local
-*.local
+# Dependencies
+node_modules/
+
+# Build outputs & caches
+dist/
+.vite/
 *.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# OS files
 .DS_Store

@@ -1,0 +1,10 @@
+{
+  "name": "skillbridge-ai-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Backend SQL schemas, Supabase Edge Functions, and n8n workflows for SKILLBRIDGE AI",
+  "scripts": {
+    "status": "echo Backend assets are located in backend/src/supabase and backend/src/n8n"
+  }
+}
